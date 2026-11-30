@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estudio Norte — Arquitectura</title>
+<meta name="description" content="Estudio de arquitectura: proyecto, dirección de obra e interiorismo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0d0d0c;
+    --paper:#f2efe9;
+    --muted:rgba(242,239,233,.68);
+    --line:rgba(242,239,233,.18);
+    --accent:#c8a46a;
+    --serif:'Cormorant Garamond', Georgia, serif;
+    --sans:'Inter', system-ui, sans-serif;
+    --ease:cubic-bezier(.22,.8,.2,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--ink);color:var(--paper);font-family:var(--sans);font-weight:300;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  img{display:block;max-width:100%}
+
+  /* ---------- Fondo de video ---------- */
+  .bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:#111}
+  .bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.08);transition:opacity 1.4s var(--ease), transform 7s linear}
+  .bg video.active{opacity:1;transform:scale(1)}
+  .bg::after{content:"";position:absolute;inset:0;background:
+    linear-gradient(90deg, rgba(10,10,9,.78) 0%, rgba(10,10,9,.45) 45%, rgba(10,10,9,.15) 100%),
+    linear-gradient(0deg, rgba(10,10,9,.6) 0%, transparent 35%)}
+  .grain{position:fixed;inset:-50%;z-index:1;pointer-events:none;opacity:.06;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation:grain 8s steps(10) infinite}
+  @keyframes grain{0%,100%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,3%)}80%{transform:translate(3%,-2%)}}
+
+  /* ---------- Header ---------- */
+  header{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:26px clamp(20px,5vw,64px);transition:background .5s, padding .5s, backdrop-filter .5s}
+  header.solid{background:rgba(13,13,12,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding-top:16px;padding-bottom:16px}
+  .logo{font-family:var(--serif);font-size:1.55rem;letter-spacing:.32em;font-weight:400}
+  .logo small{display:block;font-family:var(--sans);font-size:.58rem;letter-spacing:.5em;color:var(--muted);margin-top:-2px}
+  nav{display:flex;gap:38px;align-items:center}
+  nav a{font-size:.74rem;letter-spacing:.24em;text-transform:uppercase;position:relative;padding:4px 0}
+  nav a:not(.btn)::after{content:"";position:absolute;left:0;bottom:-2px;height:1px;width:0;background:var(--accent);transition:width .45s var(--ease)}
+  nav a:not(.btn):hover::after{width:100%}
+  .btn{display:inline-flex;align-items:center;gap:12px;border:1px solid var(--paper);padding:13px 26px;font-size:.74rem;letter-spacing:.24em;text-transform:uppercase;transition:background .4s, color .4s, border-color .4s}
+  .btn:hover{background:var(--paper);color:var(--ink)}
+  .btn.gold{border-color:var(--accent);background:var(--accent);color:var(--ink)}
+  .btn.gold:hover{background:transparent;color:var(--accent)}
+  .burger{display:none;background:none;border:0;color:var(--paper);cursor:pointer;width:34px;height:24px;position:relative}
+  .burger span{position:absolute;left:0;right:0;height:1px;background:currentColor;transition:transform .4s, top .4s, opacity .3s}
+  .burger span:nth-child(1){top:4px}.burger span:nth-child(2){top:12px}.burger span:nth-child(3){top:20px}
+  body.menu-open .burger span:nth-child(1){top:12px;transform:rotate(45deg)}
+  body.menu-open .burger span:nth-child(2){opacity:0}
+  body.menu-open .burger span:nth-child(3){top:12px;transform:rotate(-45deg)}
+
+  /* ---------- Indicador lateral ---------- */
+  .dots{position:fixed;right:clamp(16px,3vw,40px);top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:18px;transition:opacity .5s}
+  .dots a{display:flex;align-items:center;justify-content:flex-end;gap:14px;font-size:.66rem;letter-spacing:.2em;color:var(--muted)}
+  .dots a span{opacity:0;transform:translateX(8px);transition:.4s var(--ease);text-transform:uppercase}
+  .dots a i{width:18px;height:1px;background:var(--muted);transition:.4s var(--ease)}
+  .dots a.on{color:var(--paper)}
+  .dots a.on i{width:44px;background:var(--accent)}
+  .dots a.on span,.dots a:hover span{opacity:1;transform:none}
+  body.past-landing .dots{opacity:0;pointer-events:none}
+
+  /* ---------- Secciones con video ---------- */
+  main{position:relative;z-index:2}
+  .scene{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:140px clamp(20px,8vw,130px) 100px}
+  .scene .inner{max-width:720px}
+  .eyebrow{display:flex;align-items:center;gap:16px;font-size:.72rem;letter-spacing:.38em;text-transform:uppercase;color:var(--accent);margin-bottom:28px}
+  .eyebrow::before{content:"";width:46px;height:1px;background:var(--accent)}
+  h1,h2{font-family:var(--serif);font-weight:300;line-height:1.02;letter-spacing:-.01em}
+  h1{font-size:clamp(3.2rem,8.5vw,7.6rem)}
+  h2{font-size:clamp(2.5rem,5.6vw,4.9rem)}
+  h1 em,h2 em{font-style:italic;color:var(--accent)}
+  .lead{font-size:clamp(1rem,1.3vw,1.18rem);color:var(--muted);max-width:560px;margin-top:28px}
+  .actions{display:flex;gap:18px;flex-wrap:wrap;margin-top:44px}
+  .scroll-hint{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);font-size:.64rem;letter-spacing:.4em;text-transform:uppercase;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:12px}
+  .scroll-hint i{width:1px;height:54px;background:linear-gradient(var(--paper),transparent);animation:drip 2.2s var(--ease) infinite;transform-origin:top}
+  @keyframes drip{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+  #inicio{position:relative}
+
+  .list{list-style:none;margin-top:38px;border-top:1px solid var(--line)}
+  .list li{display:grid;grid-template-columns:56px 1fr;gap:10px;padding:20px 0;border-bottom:1px solid var(--line)}
+  .list li b{font-family:var(--serif);font-weight:400;font-size:1.05rem;color:var(--accent)}
+  .list li strong{display:block;font-weight:400;font-size:1.06rem;letter-spacing:.02em}
+  .list li p{color:var(--muted);font-size:.93rem;margin-top:2px}
+
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+  .chips span{border:1px solid var(--line);padding:9px 18px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;background:rgba(13,13,12,.25);backdrop-filter:blur(6px)}
+
+  .problems{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:40px;background:var(--line);border:1px solid var(--line)}
+  .problems div{background:rgba(13,13,12,.55);backdrop-filter:blur(8px);padding:24px 22px}
+  .problems s{display:block;color:var(--muted);font-size:.88rem;text-decoration-color:rgba(200,164,106,.7)}
+  .problems strong{display:block;font-weight:400;margin-top:8px;font-size:1rem}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:44px}
+  .stats div{border-left:1px solid var(--accent);padding-left:18px}
+  .stats b{display:block;font-family:var(--serif);font-weight:300;font-size:clamp(2.4rem,4vw,3.6rem);line-height:1}
+  .stats span{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  blockquote{margin-top:44px;font-family:var(--serif);font-style:italic;font-size:clamp(1.25rem,2vw,1.6rem);line-height:1.4;max-width:600px}
+  blockquote cite{display:block;font-family:var(--sans);font-style:normal;font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:14px}
+  .seals{display:flex;flex-wrap:wrap;gap:26px;margin-top:30px;font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .seals span::before{content:"✓";color:var(--accent);margin-right:10px}
+
+  /* Animaciones de entrada */
+  .rv{opacity:0;transform:translateY(38px);transition:opacity 1.1s var(--ease), transform 1.1s var(--ease)}
+  .in .rv{opacity:1;transform:none}
+  .in .rv:nth-child(2){transition-delay:.12s}.in .rv:nth-child(3){transition-delay:.24s}
+  .in .rv:nth-child(4){transition-delay:.36s}.in .rv:nth-child(5){transition-delay:.48s}.in .rv:nth-child(6){transition-delay:.6s}
+
+  /* ---------- Trabajos realizados ---------- */
+  .solid-sec{position:relative;z-index:2;background:var(--ink);padding:130px clamp(20px,6vw,90px)}
+  .sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:50px}
+  .filters{display:flex;gap:8px;flex-wrap:wrap}
+  .filters button{background:none;border:1px solid var(--line);color:var(--muted);padding:10px 20px;font:inherit;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;transition:.3s}
+  .filters button:hover{color:var(--paper);border-color:var(--paper)}
+  .filters button.on{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:190px;gap:14px}
+  .card{position:relative;overflow:hidden;cursor:zoom-in;grid-column:span 4;grid-row:span 2;background:#1a1a18;transition:opacity .5s, transform .5s}
+  .card.wide{grid-column:span 8}
+  .card.tall{grid-row:span 3}
+  .card img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease), filter .8s;filter:saturate(.85)}
+  .card:hover img{transform:scale(1.06);filter:saturate(1.05)}
+  .card figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px;background:linear-gradient(transparent,rgba(0,0,0,.75));transform:translateY(12px);opacity:.92;transition:.5s var(--ease)}
+  .card:hover figcaption{transform:none;opacity:1}
+  .card figcaption strong{display:block;font-family:var(--serif);font-weight:400;font-size:1.45rem}
+  .card figcaption span{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+  .card.hide{display:none}
+
+  /* Lightbox */
+  .lb{position:fixed;inset:0;z-index:100;background:rgba(8,8,7,.96);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s}
+  .lb.open{opacity:1;pointer-events:auto}
+  .lb img{max-width:88vw;max-height:78vh;object-fit:contain;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .lb .cap{position:absolute;bottom:34px;left:0;right:0;text-align:center}
+  .lb .cap strong{font-family:var(--serif);font-weight:400;font-size:1.6rem;display:block}
+  .lb .cap span{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .lb button{position:absolute;background:none;border:1px solid var(--line);color:var(--paper);width:54px;height:54px;font-size:1.2rem;cursor:pointer;transition:.3s}
+  .lb button:hover{border-color:var(--paper)}
+  .lb .x{top:26px;right:26px}.lb .prev{left:26px;top:50%;transform:translateY(-50%)}.lb .next{right:26px;top:50%;transform:translateY(-50%)}
+
+  /* ---------- Contacto ---------- */
+  #contacto{border-top:1px solid var(--line)}
+  .contact{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(40px,7vw,110px)}
+  .info p{color:var(--muted);margin-top:22px;max-width:420px}
+  .info ul{list-style:none;margin-top:40px}
+  .info li{padding:18px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;font-size:.95rem}
+  .info li span{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .wa{margin-top:34px}
+  form{display:grid;grid-template-columns:1fr 1fr;gap:26px 22px;align-content:start}
+  .field{display:flex;flex-direction:column;gap:8px}
+  .field.full{grid-column:1/-1}
+  label{font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+  input,select,textarea{background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--paper);font:inherit;font-size:1rem;padding:10px 0;outline:none;transition:border-color .3s;border-radius:0}
+  select option{background:var(--ink)}
+  textarea{resize:vertical;min-height:110px}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+  form .btn{justify-self:start;background:none;color:var(--paper);cursor:pointer;font-family:var(--sans)}
+  .ok{grid-column:1/-1;color:var(--accent);font-size:.92rem;display:none}
+  footer{position:relative;z-index:2;background:var(--ink);border-top:1px solid var(--line);padding:34px clamp(20px,6vw,90px);display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;font-size:.74rem;letter-spacing:.14em;color:var(--muted)}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:900px){
+    nav{position:fixed;inset:0;background:rgba(13,13,12,.97);flex-direction:column;justify-content:center;gap:34px;opacity:0;pointer-events:none;transition:opacity .4s}
+    nav a{font-size:.95rem}
+    body.menu-open nav{opacity:1;pointer-events:auto}
+    .burger{display:block;z-index:60}
+    .dots{display:none}
+    .bg::after{background:linear-gradient(0deg, rgba(10,10,9,.85) 0%, rgba(10,10,9,.5) 60%, rgba(10,10,9,.35) 100%)}
+    .scene{align-items:flex-end;padding-bottom:90px}
+    .stats{grid-template-columns:1fr 1fr}
+    .problems{grid-template-columns:1fr}
+    .grid{grid-template-columns:1fr 1fr;grid-auto-rows:160px}
+    .card,.card.wide{grid-column:span 2}
+    .card.tall{grid-row:span 2}
+    .contact{grid-template-columns:1fr}
+    form{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .bg video{transition:opacity .3s}.rv{transition:none;opacity:1;transform:none}.grain{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- Videos de fondo: reemplazar por los del cliente (MP4, 6–15 s, sin audio, ~3–5 MB) -->
+<div class="bg" aria-hidden="true">
+  <video muted loop playsinline preload="auto" data-src="https://videos.pexels.com/video-files/40808151/17436666_1280_720_30fps.mp4" poster="https://images.pexels.com/videos/40808151/modern-facade-40808151.jpeg?auto=compress&w=1280"></video>
+  <video muted loop playsinline preload="none" data-src="https://videos.pexels.com/video-files/29466011/12684177_1280_720_60fps.mp4" poster="https://images.pexels.com/videos/29466011/pexels-photo-29466011.jpeg?auto=compress&w=1280"></video>
+  <video muted loop playsinline preload="none" data-src="https://videos.pexels.com/video-files/8449431/8449431-hd_1280_720_25fps.mp4" poster="https://images.pexels.com/videos/8449431/pexels-photo-8449431.jpeg?auto=compress&w=1280"></video>
+  <video muted loop playsinline preload="none" data-src="https://videos.pexels.com/video-files/40414141/17267789_1280_720_24fps.mp4" poster="https://images.pexels.com/videos/40414141/pexels-photo-40414141.jpeg?auto=compress&w=1280"></video>
+  <video muted loop playsinline preload="none" data-src="https://videos.pexels.com/video-files/20260823/20260823-hd_1280_720_30fps.mp4" poster="https://images.pexels.com/videos/20260823/australia-big-city-city-city-buildings-20260823.jpeg?auto=compress&w=1280"></video>
+  <video muted loop playsinline preload="none" data-src="https://videos.pexels.com/video-files/32537473/13876131_1280_720_24fps.mp4" poster="https://images.pexels.com/videos/32537473/pexels-photo-32537473.jpeg?auto=compress&w=1280"></video>
+</div>
+<div class="grain" aria-hidden="true"></div>
+
+<header id="top">
+  <a href="#inicio" class="logo">NORTE<small>ESTUDIO DE ARQUITECTURA</small></a>
+  <nav id="nav">
+    <a href="#inicio">Inicio</a>
+    <a href="#trabajos">Trabajos realizados</a>
+    <a href="#contacto" class="btn">Contacto</a>
+  </nav>
+  <button class="burger" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+</header>
+
+<div class="dots" aria-hidden="true">
+  <a href="#inicio"><span>Inicio</span><i></i></a>
+  <a href="#que-hacemos"><span>Qué hacemos</span><i></i></a>
+  <a href="#soluciones"><span>Soluciones</span><i></i></a>
+  <a href="#problemas"><span>Problemas</span><i></i></a>
+  <a href="#confianza"><span>Confianza</span><i></i></a>
+  <a href="#empezar"><span>Empezar</span><i></i></a>
+</div>
+
+<main>
+  <!-- 1. HERO -->
+  <section class="scene" id="inicio" data-bg="0">
+    <div class="inner">
+      <p class="eyebrow rv">Arquitectura · Interiorismo · Dirección de obra</p>
+      <h1 class="rv">Espacios que<br><em>se habitan</em><br>con calma.</h1>
+      <p class="lead rv">Diseñamos y construimos casas, oficinas y locales pensados al detalle: desde el primer boceto hasta la entrega de llaves.</p>
+      <div class="actions rv">
+        <a href="#trabajos" class="btn">Ver proyectos</a>
+        <a href="#contacto" class="btn gold">Agendar una reunión</a>
+      </div>
+    </div>
+    <div class="scroll-hint">Deslizá<i></i></div>
+  </section>
+
+  <!-- 2. A QUÉ NOS DEDICAMOS -->
+  <section class="scene" id="que-hacemos" data-bg="1">
+    <div class="inner">
+      <p class="eyebrow rv">01 — A qué nos dedicamos</p>
+      <h2 class="rv">Arquitectura con <em>oficio</em>, no con plantillas.</h2>
+      <p class="lead rv">Somos un estudio que proyecta y dirige obras residenciales y comerciales. Cada proyecto parte del lugar, de la luz y de cómo vive quien lo va a usar.</p>
+      <div class="chips rv">
+        <span>Viviendas unifamiliares</span><span>Reformas integrales</span><span>Interiorismo</span><span>Locales comerciales</span><span>Oficinas</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. QUÉ SOLUCIONES OFRECEMOS -->
+  <section class="scene" id="soluciones" data-bg="2">
+    <div class="inner">
+      <p class="eyebrow rv">02 — Qué soluciones ofrecemos</p>
+      <h2 class="rv">Un solo equipo, <em>de la idea a la llave</em>.</h2>
+      <ul class="list rv">
+        <li><b>I.</b><div><strong>Anteproyecto y diseño</strong><p>Relevamiento, ideas, plantas y renders 3D para que veas tu espacio antes de construirlo.</p></div></li>
+        <li><b>II.</b><div><strong>Proyecto ejecutivo y trámites</strong><p>Planos técnicos, cómputo, presupuesto y gestión de permisos municipales.</p></div></li>
+        <li><b>III.</b><div><strong>Dirección de obra</strong><p>Coordinamos gremios, controlamos calidad, plazos y cada peso invertido.</p></div></li>
+        <li><b>IV.</b><div><strong>Interiorismo y entrega</strong><p>Terminaciones, mobiliario e iluminación hasta el último detalle.</p></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. QUÉ PROBLEMAS RESOLVEMOS -->
+  <section class="scene" id="problemas" data-bg="3">
+    <div class="inner">
+      <p class="eyebrow rv">03 — Qué problemas resolvemos</p>
+      <h2 class="rv">Construir no tiene que ser <em>un dolor de cabeza</em>.</h2>
+      <div class="problems rv">
+        <div><s>“El presupuesto se fue por las nubes.”</s><strong>Presupuesto cerrado por etapas y control de gastos semanal.</strong></div>
+        <div><s>“La obra no termina nunca.”</s><strong>Cronograma firmado y avances con fotos cada semana.</strong></div>
+        <div><s>“No entiendo los planos.”</s><strong>Renders y recorridos 3D: lo ves antes de construirlo.</strong></div>
+        <div><s>“Los trámites me superan.”</s><strong>Nos ocupamos de permisos, aprobaciones y final de obra.</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. GARANTÍA DE CONFIANZA -->
+  <section class="scene" id="confianza" data-bg="4">
+    <div class="inner">
+      <p class="eyebrow rv">04 — Garantía de confianza</p>
+      <h2 class="rv">Obras que <em>hablan por nosotros</em>.</h2>
+      <div class="stats rv">
+        <div><b data-count="15">0</b><span>Años de trayectoria</span></div>
+        <div><b data-count="120" data-suffix="+">0</b><span>Obras entregadas</span></div>
+        <div><b data-count="38" data-suffix="k">0</b><span>m² construidos</span></div>
+        <div><b data-count="98" data-suffix="%">0</b><span>Clientes que nos recomiendan</span></div>
+      </div>
+      <blockquote class="rv">“Cumplieron cada fecha que prometieron. Entramos a vivir a la casa que habíamos visto en los renders, sin sorpresas.”<cite>Testimonio de ejemplo — reemplazar por uno real</cite></blockquote>
+      <div class="seals rv"><span>Matrícula profesional</span><span>Seguro de obra</span><span>Garantía post-entrega</span></div>
+    </div>
+  </section>
+
+  <!-- 6. CIERRE -->
+  <section class="scene" id="empezar" data-bg="5">
+    <div class="inner">
+      <p class="eyebrow rv">05 — Tu proyecto</p>
+      <h2 class="rv">¿Tenés un terreno, una idea<br>o un espacio para <em>transformar</em>?</h2>
+      <p class="lead rv">La primera reunión es sin cargo. Contanos qué imaginás y te decimos cómo hacerlo realidad.</p>
+      <div class="actions rv">
+        <a href="#contacto" class="btn gold">Quiero empezar</a>
+        <a href="#trabajos" class="btn">Ver trabajos realizados</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- TRABAJOS REALIZADOS -->
+<section class="solid-sec" id="trabajos">
+  <div class="sec-head">
+    <div>
+      <p class="eyebrow">Portfolio</p>
+      <h2>Trabajos <em>realizados</em></h2>
+    </div>
+    <div class="filters" role="tablist">
+      <button class="on" data-f="all">Todos</button>
+      <button data-f="residencial">Residencial</button>
+      <button data-f="interiores">Interiores</button>
+      <button data-f="comercial">Comercial</button>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<!-- CONTACTO -->
+<section class="solid-sec" id="contacto">
+  <div class="contact">
+    <div class="info">
+      <p class="eyebrow">Contacto</p>
+      <h2>Hablemos de <em>tu proyecto</em>.</h2>
+      <p>Respondemos dentro de las 24 h hábiles. También podés escribirnos directo por WhatsApp.</p>
+      <ul>
+        <li><span>Email</span>hola@estudionorte.com</li>
+        <li><span>Teléfono</span>+54 9 11 0000-0000</li>
+        <li><span>Estudio</span>Av. Ejemplo 1234, Buenos Aires</li>
+        <li><span>Horario</span>Lun a Vie · 9 a 18 h</li>
+      </ul>
+      <a class="btn gold wa" href="https://wa.me/5491100000000" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+    </div>
+    <form id="form">
+      <div class="field"><label for="n">Nombre</label><input id="n" required></div>
+      <div class="field"><label for="t">Teléfono</label><input id="t" type="tel"></div>
+      <div class="field full"><label for="e">Email</label><input id="e" type="email" required></div>
+      <div class="field full"><label for="tp">Tipo de proyecto</label>
+        <select id="tp"><option>Vivienda nueva</option><option>Reforma</option><option>Interiorismo</option><option>Local / oficina</option><option>Otro</option></select></div>
+      <div class="field full"><label for="m">Contanos tu idea</label><textarea id="m"></textarea></div>
+      <button class="btn" type="submit">Enviar consulta →</button>
+      <p class="ok" id="ok">¡Gracias! Esta es una demo: en la versión final el mensaje llega al email del estudio.</p>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 Estudio Norte — Arquitectura</span>
+  <span>Demo de diseño · Videos e imágenes de ejemplo: Pexels</span>
+</footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true">
+  <button class="x" aria-label="Cerrar">✕</button>
+  <button class="prev" aria-label="Anterior">←</button>
+  <img alt="">
+  <button class="next" aria-label="Siguiente">→</button>
+  <div class="cap"><strong></strong><span></span></div>
+</div>
+
+<script>
+(() => {
+  /* ---------- Galería (reemplazar por las obras del cliente) ---------- */
+  const P = id => `https://images.pexels.com/videos/${id}`;
+  const works = [
+    {t:'Casa Jardín', c:'residencial', l:'Residencial · Pilar', img:P('40808151/modern-facade-40808151.jpeg'), k:'wide'},
+    {t:'Living Belgrano', c:'interiores', l:'Interiores · CABA', img:P('29466011/pexels-photo-29466011.jpeg'), k:'tall'},
+    {t:'Casa Los Álamos', c:'residencial', l:'Residencial · Nordelta', img:P('26654025/beautiful-house-home-house-real-estate-26654025.jpeg')},
+    {t:'Comedor Recoleta', c:'interiores', l:'Interiores · CABA', img:P('29466021/pexels-photo-29466021.jpeg')},
+    {t:'Pabellón Cristal', c:'comercial', l:'Comercial · Rosario', img:P('20260823/australia-big-city-city-city-buildings-20260823.jpeg'), k:'wide'},
+    {t:'Dúplex Palermo', c:'residencial', l:'Residencial · CABA', img:P('8482327/abandoned-agent-architecture-blur-8482327.jpeg')},
+    {t:'Suite Principal', c:'interiores', l:'Interiores · San Isidro', img:P('29466038/pexels-photo-29466038.jpeg'), k:'tall'},
+    {t:'Biblioteca Central', c:'comercial', l:'Institucional · Córdoba', img:P('34345704/architecture-34345704.jpeg')},
+    {t:'Viviendas Sur', c:'residencial', l:'Residencial · Mar del Plata', img:P('39003902/auckland-daytime-expensive-exterior-39003902.jpeg')},
+    {t:'Galería Hormigón', c:'comercial', l:'Comercial · Mendoza', img:P('40414141/pexels-photo-40414141.jpeg'), k:'wide'},
+    {t:'Casa Patio', c:'residencial', l:'Residencial · Tigre', img:P('8482331/abandoned-abstract-agent-architecture-8482331.jpeg')},
+  ];
+  const grid = document.getElementById('grid');
+  grid.innerHTML = works.map((w,i)=>`
+    <figure class="card ${w.k||''}" data-c="${w.c}" data-i="${i}">
+      <img loading="lazy" src="${w.img}?auto=compress&w=1100" alt="${w.t}">
+      <figcaption><span>${w.l}</span><strong>${w.t}</strong></figcaption>
+    </figure>`).join('');
+
+  document.querySelectorAll('.filters button').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.filters button').forEach(x=>x.classList.toggle('on',x===b));
+    const f=b.dataset.f;
+    grid.querySelectorAll('.card').forEach(c=>c.classList.toggle('hide', f!=='all' && c.dataset.c!==f));
+  }));
+
+  /* ---------- Lightbox ---------- */
+  const lb=document.getElementById('lb'), lbImg=lb.querySelector('img'), cap=lb.querySelector('.cap');
+  let cur=0;
+  const visible=()=>[...grid.querySelectorAll('.card:not(.hide)')].map(c=>+c.dataset.i);
+  const show=i=>{cur=i;const w=works[i];lbImg.src=w.img+'?auto=compress&w=1800';lbImg.alt=w.t;cap.querySelector('strong').textContent=w.t;cap.querySelector('span').textContent=w.l;};
+  const step=d=>{const v=visible();const p=v.indexOf(cur);show(v[(p+d+v.length)%v.length]);};
+  grid.addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;show(+c.dataset.i);lb.classList.add('open');});
+  lb.querySelector('.x').onclick=()=>lb.classList.remove('open');
+  lb.querySelector('.prev').onclick=()=>step(-1);
+  lb.querySelector('.next').onclick=()=>step(1);
+  lb.addEventListener('click',e=>{if(e.target===lb)lb.classList.remove('open');});
+  document.addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;
+    if(e.key==='Escape')lb.classList.remove('open');if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);});
+
+  /* ---------- Videos de fondo según la sección ---------- */
+  const vids=[...document.querySelectorAll('.bg video')];
+  const load=v=>{if(!v.src&&v.dataset.src){v.src=v.dataset.src;v.load();}};
+  load(vids[0]); load(vids[1]);
+  let active=-1;
+  const setBg=i=>{
+    if(i===active)return; active=i;
+    load(vids[i]); if(vids[i+1]) load(vids[i+1]);
+    vids.forEach((v,j)=>{
+      if(j===i){v.classList.add('active');const p=v.play();if(p)p.catch(()=>{});}
+      else{v.classList.remove('active');setTimeout(()=>{if(!v.classList.contains('active'))v.pause();},1400);}
+    });
+  };
+  setBg(0);
+  // Precarga el resto cuando el navegador está libre
+  setTimeout(()=>vids.forEach(load), 2500);
+
+  const scenes=[...document.querySelectorAll('.scene')];
+  const dots=[...document.querySelectorAll('.dots a')];
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(en=>{
+      if(en.isIntersecting){
+        en.target.classList.add('in');
+        const i=+en.target.dataset.bg;
+        setBg(i);
+        dots.forEach((d,j)=>d.classList.toggle('on',j===i));
+        en.target.querySelectorAll('[data-count]').forEach(countUp);
+      }
+    });
+  },{rootMargin:'-45% 0px -45% 0px'});
+  scenes.forEach(s=>io.observe(s));
+  // Primera pantalla visible al cargar
+  requestAnimationFrame(()=>scenes[0].classList.add('in'));
+
+  /* ---------- Contadores ---------- */
+  function countUp(el){
+    if(el.dataset.done)return; el.dataset.done=1;
+    const end=+el.dataset.count, suf=el.dataset.suffix||'', t0=performance.now(), dur=1800;
+    const tick=t=>{const p=Math.min((t-t0)/dur,1);const e=1-Math.pow(1-p,3);el.textContent=Math.round(end*e)+suf;if(p<1)requestAnimationFrame(tick);};
+    requestAnimationFrame(tick);
+  }
+
+  /* ---------- Header, pausa de videos al bajar al portfolio ---------- */
+  const header=document.getElementById('top');
+  const trabajos=document.getElementById('trabajos');
+  const onScroll=()=>{
+    header.classList.toggle('solid', scrollY>40);
+    const past=trabajos.getBoundingClientRect().top < innerHeight*0.5;
+    document.body.classList.toggle('past-landing', past);
+    if(past) vids.forEach(v=>v.pause());
+    else if(active>=0 && vids[active].paused){const p=vids[active].play();if(p)p.catch(()=>{});}
+  };
+  addEventListener('scroll',onScroll,{passive:true}); onScroll();
+
+  /* ---------- Menú móvil ---------- */
+  document.querySelector('.burger').onclick=()=>document.body.classList.toggle('menu-open');
+  document.querySelectorAll('#nav a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('menu-open')));
+
+  /* ---------- Formulario (demo) ---------- */
+  document.getElementById('form').addEventListener('submit',e=>{
+    e.preventDefault(); document.getElementById('ok').style.display='block'; e.target.reset();
+  });
+})();
+</script>
+</body>
+</html>
